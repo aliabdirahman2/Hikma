@@ -188,26 +188,38 @@ export default function ReflectionPage() {
           </motion.div>
         )}
 
-        {step === "journal" && (
+        {step === "journal" && (() => {
+          const wordCount = journalText.trim() ? journalText.trim().split(/\s+/).length : 0;
+          const meetsMinimum = wordCount >= 50;
+          return (
           <motion.div key="journal" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
             <h1 className="font-headline text-3xl md:text-4xl text-center mb-4 text-primary">Speak Your Heart</h1>
-            <p className="text-muted-foreground text-center text-lg mb-8">What tension, conflict, or environment is present for you?</p>
-            <Textarea
-              value={journalText}
-              onChange={(e) => setJournalText(e.target.value)}
-              placeholder="Describe your current landscape, or a conflict you are facing..."
-              rows={8}
-              className="text-lg"
-              disabled={isLoading}
-            />
+            <p className="text-muted-foreground text-center text-lg mb-4">What tension, conflict, or environment is present for you?</p>
+            <p className="text-sm text-muted-foreground text-center mb-8 italic max-w-xl mx-auto">
+              Pour your heart out. The more detail you share—physical sensations, specific moments, what you saw and felt—the deeper Hikma can see.
+            </p>
+            <div className="relative">
+              <Textarea
+                value={journalText}
+                onChange={(e) => setJournalText(e.target.value)}
+                placeholder="Describe your current landscape, or a conflict you are facing..."
+                rows={8}
+                className="text-lg pb-8"
+                disabled={isLoading}
+              />
+              <span className={`absolute bottom-2 right-3 text-xs font-medium transition-colors ${meetsMinimum ? 'text-green-600' : 'text-muted-foreground'}`}>
+                {wordCount} / 50 words
+              </span>
+            </div>
             <div className="mt-8 flex justify-center">
-              <Button onClick={() => handleSubmit()} size="lg" disabled={isLoading || !journalText.trim()}>
+              <Button onClick={() => handleSubmit()} size="lg" disabled={isLoading || !meetsMinimum}>
                 {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Sparkles className="mr-2 h-5 w-5" />}
                 Receive Reflection
               </Button>
             </div>
           </motion.div>
-        )}
+          );
+        })()}
 
         {step === "diagnostic" && reflection?.diagnosticQuestions && (
           <motion.div key="diagnostic" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
@@ -339,6 +351,7 @@ export default function ReflectionPage() {
                             reasoning={reflection.reasoning || "Surface level exploration."} 
                             onReady={handleUnveilingReady}
                             symbol={selectedSymbol!}
+                            maxQuestions={profile.unveilingQuestions ?? 3}
                          />
                     </div>
                 )}

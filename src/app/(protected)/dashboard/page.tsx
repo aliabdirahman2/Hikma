@@ -212,13 +212,13 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between text-sm">
-                <span>Current Depth</span>
-                <span className="font-bold text-primary">{profile?.hikmaDepth ?? 50}%</span>
+                <span>Unveiling Questions</span>
+                <span className="font-bold text-primary">{profile?.unveilingQuestions ?? 3} / 10</span>
               </div>
               <div className="w-full bg-muted rounded-full h-2 mt-2">
                 <div 
                   className="bg-primary h-2 rounded-full transition-all duration-500" 
-                  style={{ width: `${profile?.hikmaDepth ?? 50}%` }} 
+                  style={{ width: `${((profile?.unveilingQuestions ?? 3) / 10) * 100}%` }} 
                 />
               </div>
             </CardContent>

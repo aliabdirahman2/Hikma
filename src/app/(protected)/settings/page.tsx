@@ -60,32 +60,33 @@ export default function SettingsPage() {
               <SlidersHorizontal className="text-primary size-6" />
               <CardTitle className="font-headline text-2xl">Hikma Depth</CardTitle>
             </div>
-            <CardDescription>Adjust how rigorously the AI challenges your shadows.</CardDescription>
+            <CardDescription>Control how many unveiling questions SeekHikma asks before giving your reflection.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-8 pt-4">
             <div className="space-y-6">
               <div className="flex justify-between text-sm font-medium">
-                <span>Supportive & Affirming</span>
-                <span>Rigorous & Unveiling</span>
+                <span>Brief Check-in</span>
+                <span>Deep Unveiling</span>
               </div>
               <Slider 
-                value={[profile.hikmaDepth]} 
-                onValueChange={handleDepthChange} 
-                max={100} 
+                value={[profile.unveilingQuestions ?? 3]} 
+                onValueChange={(val) => setProfile(prev => ({ ...prev, unveilingQuestions: val[0] }))} 
+                min={1}
+                max={10} 
                 step={1} 
                 className="py-4"
               />
               <div className="text-center font-headline text-xl text-primary">
-                Current Depth: {profile.hikmaDepth}%
+                {profile.unveilingQuestions ?? 3} {(profile.unveilingQuestions ?? 3) === 1 ? 'Question' : 'Questions'}
               </div>
             </div>
 
             <div className="bg-muted/50 p-4 rounded-lg flex gap-3 text-sm italic">
               <Info className="size-5 shrink-0 text-primary" />
               <p>
-                {profile.hikmaDepth < 30 && "Hikma will focus on affirmation and gentle encouragement."}
-                {profile.hikmaDepth >= 30 && profile.hikmaDepth < 70 && "Hikma will balance support with occasional probing questions."}
-                {profile.hikmaDepth >= 70 && "Hikma will actively hunt for veils and challenge surface-level sincerity."}
+                {(profile.unveilingQuestions ?? 3) <= 3 && "A brief check-in. Hikma will gently probe before reflecting."}
+                {(profile.unveilingQuestions ?? 3) > 3 && (profile.unveilingQuestions ?? 3) <= 6 && "A moderate exploration. Hikma will dig deeper before reflecting."}
+                {(profile.unveilingQuestions ?? 3) > 6 && "A thorough unveiling. Hikma will leave no stone unturned."}
               </p>
             </div>
           </CardContent>

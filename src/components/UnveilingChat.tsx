@@ -21,6 +21,7 @@ interface UnveilingChatProps {
   reasoning: string;
   onReady: (chatHistory: Message[]) => void;
   symbol: Symbol;
+  maxQuestions?: number;
 }
 
 const nudges = [
@@ -30,7 +31,7 @@ const nudges = [
     "If your heart could speak, what would it whisper?"
 ];
 
-export function UnveilingChat({ journal, reasoning, onReady, symbol }: UnveilingChatProps) {
+export function UnveilingChat({ journal, reasoning, onReady, symbol, maxQuestions = 3 }: UnveilingChatProps) {
   const [messages, setMessages] = useState<Message[]>([
     { role: 'model', content: "It seems there's a veil over the heart's mirror. That is okay. Sometimes we protect ourselves without knowing. Shall we gently explore what might be hiding?" }
   ]);
@@ -70,7 +71,7 @@ export function UnveilingChat({ journal, reasoning, onReady, symbol }: Unveiling
         setQuestionCount(nextCount);
 
         // Transition if AI says ready OR we hit 3 questions
-        if (result.isReady || nextCount >= 3) {
+        if (result.isReady || nextCount >= maxQuestions) {
             setIsTransitioning(true);
             setBreakthroughProgress(1);
             setTimeout(() => onReady(newMessages), 3000); 
@@ -114,7 +115,7 @@ export function UnveilingChat({ journal, reasoning, onReady, symbol }: Unveiling
             <UnveilingHeartAnimation progress={breakthroughProgress} />
             <div className="text-center">
                 <h3 className="font-headline text-lg text-primary">The Heart Mirror</h3>
-                <p className="text-sm text-muted-foreground">Question {questionCount + 1} of 3</p>
+                <p className="text-sm text-muted-foreground">Question {questionCount + 1} of {maxQuestions}</p>
                 <div className="mt-4 flex justify-center">
                     <BreathAnimation symbol={symbol} />
                 </div>

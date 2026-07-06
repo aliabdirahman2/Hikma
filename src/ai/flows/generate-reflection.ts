@@ -51,6 +51,14 @@ ${input.unveilingHistory ? `
 ${input.unveilingHistory.map(m => `${m.role === 'user' ? 'User' : 'SeekHikma'}: ${m.content}`).join('\n')}
 ` : ''}
 
+**GROUNDING RULE (STRICT):**
+Every piece of advice must include a SPECIFIC, CONCRETE action the user can take TODAY. Keep the spiritual framework but pair every insight with a practical step.
+- BAD: "You need to balance your Fire element."
+- GOOD: "When you feel the heat rising in your chest during the conversation, try placing your hand on your sternum, taking 3 slow breaths, and saying: 'I need a moment to gather my thoughts.'"
+- BAD: "The Water element is stagnant."
+- GOOD: "You mentioned avoiding the conversation for weeks. Tonight, write one sentence to them—just one. It can be as simple as 'I've been thinking about what happened.' Breaking the silence is how still water begins to flow again."
+Apply this rule to: poeticReflection, interpersonalInsight, prescribedHabits (the 'why' field), and wisdomSeed.
+
 **Output Requirements:**
 - 'temperamentBalance': Must sum to exactly 100.
 - Return a JSON object strictly following the schema.`;

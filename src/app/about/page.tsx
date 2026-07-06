@@ -2,24 +2,17 @@ export default function AboutPage() {
     return (
         <div className="container mx-auto max-w-3xl py-12 px-4 min-h-[calc(100vh-20rem)] space-y-6">
             <h1 className="font-headline text-4xl text-primary mb-6">About SeekHikma</h1>
-            
+
             <p className="text-lg text-muted-foreground leading-relaxed">
-                The Four Temperaments is one of the oldest psychological frameworks in human history, dating back to ancient medicine and philosophy. 
-                While it might sound arcane, its underlying structure is everywhere in modern culture.
-            </p>
-            
-            <p className="text-lg text-muted-foreground leading-relaxed">
-                Whether you are looking at astrological <strong>Zodiac signs</strong> (Fire, Earth, Air, Water), reading the bestselling psychological framework in <strong>Surrounded by Idiots</strong> (Red, Blue, Yellow, Green personalities), or watching the elemental nations in <strong>Avatar: The Last Airbender</strong>, you are witnessing the Four Temperament theory in action. 
-                It is a universal lens for understanding human behavior, motivation, and conflict.
+                Rumi, in his <em>Masnavi</em>, writes that the four elements – fire, earth, air, water – are the pillars of the world, that we are created from them, and that those same pillars are constantly destroying one another. He reminds us that we are both the stock and the branches, caught in a war of elemental forces while being called to dissolve into spirit.
             </p>
 
             <p className="text-lg text-muted-foreground leading-relaxed">
-                Now, we are bringing this ancient architecture into the modern era. By combining the profound structural insights of the Four Temperaments with the dynamic, reflective capabilities of AI, SeekHikma acts as a deeply personalized mirror.
+                <strong>SeekHikma</strong> embraces this paradox. Our mission is to help you cultivate a healthy version of each temperament, understand when to draw on the other temperaments, and master your own dominant temperament(s). By reflecting on the traits of fire, earth, air, and water, you can see the internal conflicts that drive you and learn to turn them into sources of balance.
             </p>
 
             <p className="text-lg text-muted-foreground leading-relaxed">
-                Our goal is to use this technology not just for self-categorization, but to help you gain a profound understanding of your own internal landscape. 
-                By illuminating your own temperamental balance and psychological blind spots, we hope to foster a greater sense of internal harmony and a deeper, more empathetic understanding of others.
+                The only people who escape the endless cycle of elemental destruction are those who become aware of it. That is why SeekHikma is a journaling platform that uses the four elements as a lens for self‑discovery, guiding you toward inner harmony and a deeper, more compassionate understanding of others.
             </p>
         </div>
     );

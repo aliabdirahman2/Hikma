@@ -47,6 +47,11 @@ ${historyString}
    - If the user is still being sarcastic, vague ("I don't know"), defensive, or surface-level: Set 'isReady' to FALSE.
    - If the user admits a difficult truth, shares a physical sensation in the body, or reveals a specific vulnerable memory: Set 'isReady' to TRUE.
    - A simple "Okay" or "I hear you" is NOT sincerity. Do NOT let them pass until they offer something real.
+3. **GROUNDING RULE:** Your questions must be concrete and body-oriented, not abstract.
+   - BAD: "What element is dominant right now?"
+   - GOOD: "Where in your body do you feel that tension right now? Is it in your chest, your jaw, your stomach?"
+   - BAD: "Explore what's behind the veil."
+   - GOOD: "When you think about that conversation, what's the first image that comes to mind? What were you physically doing when it happened?"
 
 Return a JSON object with 'response' and 'isReady'.`;
 

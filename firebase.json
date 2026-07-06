@@ -1,0 +1,5 @@
+{
+  "appHosting": {
+    "appPath": "apphosting.yaml"
+  }
+}

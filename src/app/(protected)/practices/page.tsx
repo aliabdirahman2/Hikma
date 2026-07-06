@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import useLocalStorage from "@/hooks/useLocalStorage";
@@ -11,11 +12,35 @@ import { useToast } from "@/hooks/use-toast";
 import { INITIAL_PROFILE } from "@/lib/constants";
 import { motion } from "framer-motion";
 
+const PHASES = ["Inhale", "Hold", "Exhale", "Hold"] as const;
+const PHASE_DURATION = 4; // seconds per phase
+
+function useBreathingCycle() {
+  const [phaseIndex, setPhaseIndex] = useState(0);
+  const [countdown, setCountdown] = useState(PHASE_DURATION);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCountdown(prev => {
+        if (prev <= 1) {
+          setPhaseIndex(pi => (pi + 1) % 4);
+          return PHASE_DURATION;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return { phase: PHASES[phaseIndex], countdown, phaseIndex };
+}
+
 export default function PracticesPage() {
   const [habits, setHabits] = useLocalStorage<TrackedHabit[]>("hikma-habits", []);
   const [profile, setProfile] = useLocalStorage<PsychospiritualProfile>("hikma-profile", INITIAL_PROFILE);
   const { toast } = useToast();
   const today = formatISO(startOfToday(), { representation: 'date' });
+  const { phase, countdown, phaseIndex } = useBreathingCycle();
 
   const handleHabitCheck = (habitId: string, checked: boolean) => {
     setHabits(currentHabits =>
@@ -38,6 +63,24 @@ export default function PracticesPage() {
       })
     );
   };
+
+  // Box size for the animation (in px). The ball traces the inside edges.
+  const boxSize = 180;
+  const ballOffset = 8; // half of ball size, to keep it on the edge
+
+  // Keyframes: top-left → top-right → bottom-right → bottom-left → top-left
+  const positions = [
+    { x: ballOffset, y: ballOffset },                        // top-left
+    { x: boxSize - ballOffset, y: ballOffset },              // top-right
+    { x: boxSize - ballOffset, y: boxSize - ballOffset },    // bottom-right
+    { x: ballOffset, y: boxSize - ballOffset },              // bottom-left
+  ];
+
+  // Build the full keyframe arrays for the animation
+  const xKeyframes = positions.map(p => p.x);
+  xKeyframes.push(positions[0].x); // close the loop
+  const yKeyframes = positions.map(p => p.y);
+  yKeyframes.push(positions[0].y);
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-12">
@@ -80,18 +123,36 @@ export default function PracticesPage() {
             </CardHeader>
             <CardContent className="pt-6">
               <div className="flex justify-center mb-8">
-                <div className="relative size-32 border-2 border-dashed border-primary/30 rounded-lg flex items-center justify-center">
-                  <motion.div 
-                    animate={{ 
-                      scale: [1, 1.2, 1.2, 1, 1],
-                      x: [0, 0, 40, 40, 0],
-                      y: [0, -40, -40, 0, 0]
+                <div className="relative" style={{ width: boxSize, height: boxSize }}>
+                  {/* Dashed square border */}
+                  <div className="absolute inset-0 border-2 border-dashed border-primary/30 rounded-lg" />
+                  
+                  {/* Edge labels */}
+                  <span className={cn("absolute top-[-20px] left-1/2 -translate-x-1/2 text-[10px] font-bold transition-colors duration-300", phaseIndex === 0 ? "text-primary" : "text-muted-foreground/40")}>Inhale →</span>
+                  <span className={cn("absolute right-[-14px] top-1/2 -translate-y-1/2 text-[10px] font-bold transition-colors duration-300 [writing-mode:vertical-rl]", phaseIndex === 1 ? "text-primary" : "text-muted-foreground/40")}>Hold ↓</span>
+                  <span className={cn("absolute bottom-[-20px] left-1/2 -translate-x-1/2 text-[10px] font-bold transition-colors duration-300", phaseIndex === 2 ? "text-primary" : "text-muted-foreground/40")}>← Exhale</span>
+                  <span className={cn("absolute left-[-14px] top-1/2 -translate-y-1/2 text-[10px] font-bold transition-colors duration-300 [writing-mode:vertical-rl] rotate-180", phaseIndex === 3 ? "text-primary" : "text-muted-foreground/40")}>↑ Hold</span>
+
+                  {/* Animated ball tracing edges */}
+                  <motion.div
+                    animate={{
+                      x: xKeyframes,
+                      y: yKeyframes,
                     }}
-                    transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-                    className="size-4 bg-primary rounded-full absolute"
+                    transition={{
+                      duration: 16,
+                      repeat: Infinity,
+                      ease: "linear",
+                      times: [0, 0.25, 0.5, 0.75, 1],
+                    }}
+                    className="absolute size-4 bg-primary rounded-full shadow-lg shadow-primary/30"
+                    style={{ top: -8, left: -8 }}
                   />
-                  <div className="text-[10px] text-center font-bold text-muted-foreground p-2 leading-tight">
-                    In (4s)<br/>Hold (4s)<br/>Out (4s)<br/>Hold (4s)
+
+                  {/* Dynamic center label */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-lg font-headline text-primary">{phase}</span>
+                    <span className="text-2xl font-bold text-primary/70">{countdown}</span>
                   </div>
                 </div>
               </div>
