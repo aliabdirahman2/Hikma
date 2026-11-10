@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { signOut } from "firebase/auth";
-import { Button, buttonVariants } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase";
 import { useEffect, useState } from "react";
@@ -15,7 +14,27 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Settings } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Menu, Search, Settings, X } from "lucide-react";
+import { SeekHikmaLogo } from "./SeekHikmaLogo";
+
+const SUBSTACK_POST_URL =
+  "https://seekhikma.substack.com/p/your-worst-fears-are-literally-eating?r=8ryei4&utm_campaign=post-expanded-share&utm_medium=post%20viewer";
+
+const NAV_LINKS = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/reflect", label: "Reflect" },
+  { href: "/practices", label: "Practices" },
+  { href: "/decision-alchemy", label: "Decision Alchemy" },
+  { href: "/surroundedbygeniuses", label: "Surrounded By Geniuses" },
+  { href: "/archive", label: "Archive" },
+];
 
 export function Header() {
   const pathname = usePathname();
@@ -23,9 +42,17 @@ export function Header() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [mounted, setMounted] = useState(false);
+  const [bannerVisible, setBannerVisible] = useState(true);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 16);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const handleLogout = async () => {
@@ -38,62 +65,187 @@ export function Header() {
     }
   };
 
-  const navLinkClasses = (path: string) =>
-    cn(
-      "text-sm font-medium transition-colors hover:text-primary",
-      pathname === path ? "text-primary" : "text-muted-foreground"
-    );
-
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 max-w-screen-2xl items-center justify-between">
-        <div className="flex items-center">
+    <>
+      {pathname !== "/" && <div className="h-24" />}
+      <header className="fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300">
+      {/* Top Substack Announcement Bar — collapses smoothly on scroll */}
+      {bannerVisible && (
+        <div
+          className={cn(
+            "w-full bg-[#141619]/95 text-white/90 border-b border-white/10 overflow-hidden transition-all duration-300",
+            scrolled ? "max-h-0 opacity-0 border-b-0" : "max-h-9 opacity-100"
+          )}
+        >
+          <div className="mx-auto flex h-9 max-w-screen-2xl items-center justify-between px-4 sm:px-8 text-xs sm:text-[13px] tracking-wide">
+            <p className="truncate">
+              Come read our{" "}
+              <a
+                href={SUBSTACK_POST_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 hover:text-white font-medium transition-colors"
+              >
+                latest Substack post
+              </a>
+            </p>
+            <button
+              type="button"
+              onClick={() => setBannerVisible(false)}
+              aria-label="Dismiss announcement"
+              className="ml-4 text-white/60 hover:text-white transition-colors p-1"
+            >
+              <X className="size-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Navigation Bar — merges seamlessly into the website on scroll (matching screenshot) */}
+      <div
+        className={cn(
+          "transition-all duration-300",
+          scrolled ? "px-0 pt-0" : "px-2 sm:px-4 pt-2"
+        )}
+      >
+        <div
+          className={cn(
+            "mx-auto flex h-14 max-w-screen-2xl items-center justify-between px-4 sm:px-8 text-white transition-all duration-300",
+            scrolled
+              ? "rounded-none border-transparent bg-gradient-to-b from-[#120F1D]/80 to-transparent backdrop-blur-[2px] shadow-none"
+              : "rounded-md border border-white/15 bg-[#23252c]/55 backdrop-blur-md shadow-lg"
+          )}
+        >
+          {/* Left: SeekHikma Logo */}
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Link href="/" className="mr-6 flex items-center">
-                  <div className="flex items-center font-headline text-lg overflow-hidden rounded-md border border-primary/20">
-                    <span className="bg-primary text-[#D4A27A] px-2 py-0.5">Seek</span>
-                    <span className="bg-[#D4A27A] text-primary px-2 py-0.5 font-bold">Hikma</span>
-                  </div>
+                <Link href="/" className="flex items-center shrink-0">
+                  <SeekHikmaLogo size="md" />
                 </Link>
               </TooltipTrigger>
               <TooltipContent>
-                <p className="font-headline italic">Hikma (حكمة): Arabic for Wisdom, Insight, and Discernment.</p>
+                <p className="font-headline italic">
+                  Hikma (حكمة): Arabic for Wisdom, Insight, and Discernment.
+                </p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
 
-          <nav className="hidden items-center gap-6 text-sm md:flex">
-            {mounted && user && (
-              <>
-                <Link href="/dashboard" className={navLinkClasses("/dashboard")}>Dashboard</Link>
-                <Link href="/reflect" className={navLinkClasses("/reflect")}>Reflect</Link>
-                <Link href="/practices" className={navLinkClasses("/practices")}>Practices</Link>
-                <Link href="/surroundedbygeniuses" className={navLinkClasses("/surroundedbygeniuses")}>Surrounded By Geniuses</Link>
-                <Link href="/archive" className={navLinkClasses("/archive")}>Archive</Link>
-              </>
-            )}
+          {/* Center: Navigation Links matching target screenshot */}
+          <nav className="hidden items-center gap-7 text-sm md:flex">
+            {NAV_LINKS.map((item, idx) => {
+              const isActive =
+                pathname === item.href ||
+                (pathname === "/" && idx === 0);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "relative py-1 text-sm font-normal transition-colors hover:text-white",
+                    isActive ? "text-white" : "text-white/80"
+                  )}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-white" />
+                  )}
+                </Link>
+              );
+            })}
           </nav>
-        </div>
-        <div className="flex items-center gap-4">
-          {mounted && user && (
-            <Link href="/settings" className="text-muted-foreground hover:text-primary transition-colors">
-              <Settings className="size-5" />
+
+          {/* Right: Get Started + Search/Menu utility group matching target screenshot */}
+          <div className="flex items-center gap-2.5">
+            {mounted && user && (
+              <Link
+                href="/settings"
+                aria-label="Settings"
+                className="text-white/75 hover:text-white transition-colors mr-1"
+              >
+                <Settings className="size-4" />
+              </Link>
+            )}
+
+            <Link
+              href={mounted && user ? "/reflect" : "/signup"}
+              className="inline-flex h-8 sm:h-9 items-center justify-center rounded-[2px] border border-black/30 bg-white px-5 sm:px-7 text-xs sm:text-sm font-normal text-neutral-950 shadow-sm transition-colors hover:bg-neutral-100"
+            >
+              Get Started
             </Link>
-          )}
-          {mounted && (
-            user ? (
-              <Button onClick={handleLogout} variant="ghost" size="sm">Logout</Button>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Link href="/login" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>Login</Link>
-                <Link href="/signup" className={cn(buttonVariants({ size: 'sm' }))}>Sign Up</Link>
-              </div>
-            )
-          )}
+
+            <div className="flex h-8 sm:h-9 items-center divide-x divide-neutral-300 rounded-[2px] border border-black/30 bg-white text-neutral-900">
+              <Link
+                href="/resources"
+                aria-label="Explore resources"
+                className="flex h-full w-8 sm:w-9 items-center justify-center hover:bg-neutral-100 transition-colors"
+              >
+                <Search className="size-3.5 sm:size-4 stroke-[1.75]" />
+              </Link>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Open navigation menu"
+                    className="flex h-full w-8 sm:w-9 items-center justify-center hover:bg-neutral-100 transition-colors"
+                  >
+                    <Menu className="size-3.5 sm:size-4 stroke-[1.75]" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  {mounted && user ? (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link href="/dashboard">Dashboard</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/settings">Settings</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={handleLogout}>
+                        Logout
+                      </DropdownMenuItem>
+                    </>
+                  ) : (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link href="/login">Login</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/signup">Get Started / Sign Up</Link>
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <a
+                      href={SUBSTACK_POST_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Latest Substack Post
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/decision-alchemy">Decision Alchemy</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/about">About</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/faq">FAQ</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/contact">Contact</Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
         </div>
       </div>
     </header>
+    </>
   );
 }

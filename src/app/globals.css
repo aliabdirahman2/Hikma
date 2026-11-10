@@ -1,52 +1,31 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 60 56% 91%; /* beige #F5F5DC */
-    --foreground: 240 10% 10%;
-    --card: 60 56% 91%;
-    --card-foreground: 240 10% 10%;
-    --popover: 60 56% 91%;
-    --popover-foreground: 240 10% 10%;
-    --primary: 300 100% 25%; /* plum #800080 */
-    --primary-foreground: 60 50% 95%;
-    --secondary: 300 50% 85%;
-    --secondary-foreground: 300 100% 25%;
-    --muted: 60 40% 96%;
-    --muted-foreground: 240 10% 40%;
-    --accent: 30 44% 66%; /* gold #D4A27A */
-    --accent-foreground: 30 100% 15%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 60 20% 85%;
-    --input: 60 20% 88%;
-    --ring: 300 100% 25%;
-    --radius: 0.5rem;
-  }
-
+  :root,
   .dark {
-    --background: 300 10% 10%;
-    --foreground: 60 50% 95%;
-    --card: 300 10% 10%;
-    --card-foreground: 60 50% 95%;
-    --popover: 300 10% 10%;
-    --popover-foreground: 60 50% 95%;
-    --primary: 300 80% 70%;
-    --primary-foreground: 300 10% 10%;
-    --secondary: 300 40% 20%;
-    --secondary-foreground: 300 80% 80%;
-    --muted: 300 5% 15%;
-    --muted-foreground: 60 30% 85%;
-    --accent: 30 50% 70%;
-    --accent-foreground: 30 100% 15%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 300 5% 20%;
-    --input: 300 5% 20%;
-    --ring: 300 80% 70%;
+    /* Universal Cosmic & Warm Bronze-Tan Palette from Video */
+    --background: 255 28% 9%; /* #120F1D deep cosmic purple-charcoal */
+    --foreground: 36 33% 94%; /* #F5EFE6 warm cream-white */
+    --card: 252 24% 13%; /* #1B1729 warm dark cosmic card */
+    --card-foreground: 36 33% 94%;
+    --popover: 252 26% 12%;
+    --popover-foreground: 36 33% 94%;
+    --primary: 35 45% 88%; /* #EFE3D0 warm ivory-tan primary button fill */
+    --primary-foreground: 252 28% 11%; /* #161324 dark ink text on ivory buttons */
+    --secondary: 28 22% 20%; /* #3E3229 warm bronze-taupe */
+    --secondary-foreground: 36 33% 94%;
+    --muted: 250 18% 16%;
+    --muted-foreground: 32 18% 72%; /* #C4B7A6 warm muted sand */
+    --accent: 166 22% 58%; /* #7CA69B sage-celadon button accent from Frame 00:06 */
+    --accent-foreground: 252 28% 10%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 36 33% 94%;
+    --border: 34 25% 75% / 0.16;
+    --input: 34 25% 75% / 0.14;
+    --ring: 35 55% 72%;
+    --radius: 0.75rem;
   }
 }
 
@@ -55,48 +34,45 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-[#120F1D] text-[#F5EFE6];
+    background-image:
+      radial-gradient(ellipse 65% 55% at 12% 22%, rgba(128, 72, 188, 0.28) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 50% at 88% 26%, rgba(208, 138, 72, 0.26) 0%, transparent 65%),
+      radial-gradient(ellipse 70% 60% at 50% 75%, rgba(92, 58, 138, 0.18) 0%, transparent 70%);
+    background-attachment: fixed;
   }
 }
 
 @layer components {
+  /* Warm Parchment / Tan Section from Frame 00:04 - 00:07 */
+  .tan-surface {
+    background: linear-gradient(180deg, #F4EDE2 0%, #EAE0D0 100%);
+    color: #2A211B;
+  }
+
+  .tan-card {
+    background: #FAF6F0;
+    border: 1px solid #DFD3C0;
+    color: #2A211B;
+    box-shadow: 0 4px 20px rgba(42, 33, 27, 0.06);
+  }
+
+  /* Inner Site Warm Bronze-Nebula Surface from Frame 00:06 - 00:07 */
+  .inner-bronze-cosmos {
+    background:
+      radial-gradient(circle at 46% 42%, rgba(212, 162, 106, 0.22) 0%, transparent 52%),
+      radial-gradient(circle at 18% 30%, rgba(139, 92, 180, 0.22) 0%, transparent 55%),
+      radial-gradient(circle at 82% 28%, rgba(194, 122, 70, 0.22) 0%, transparent 55%),
+      linear-gradient(165deg, #1E1824 0%, #2D2220 45%, #231B22 80%, #17131D 100%);
+  }
+
   .sufi-octagon {
     clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
   }
+
   .sufi-mihrab {
-    @apply relative bg-muted/50 border-2 border-primary/20 rounded-t-[50%] p-4;
+    @apply relative bg-[#F4EDE2] text-[#2A211B] border border-[#D8CBB8] rounded-2xl p-6 shadow-xl;
   }
-}
-
-@keyframes nur-pulse {
-  0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.7);
-  }
-  70% {
-    transform: scale(1);
-    box-shadow: 0 0 0 20px hsl(var(--primary) / 0);
-  }
-  100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 hsl(var(--primary) / 0);
-  }
-}
-
-.nur-pulse {
-  animation: nur-pulse 4s infinite ease-in-out;
-}
-
-@keyframes sunrise {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.bg-sunrise-gradient {
-    background: linear-gradient(270deg, #800080, #D4A27A, #F5F5DC, #800080);
-    background-size: 600% 600%;
-    animation: sunrise 20s ease infinite;
 }
 
 /* ===== Book UI ===== */
@@ -141,37 +117,13 @@
   transform: rotateY(180deg);
 }
 
-/* Book edge shadow */
 .book-spine {
   box-shadow: 
-    inset -3px 0 8px rgba(0, 0, 0, 0.15),
-    inset 3px 0 8px rgba(0, 0, 0, 0.05);
+    inset -3px 0 8px rgba(0, 0, 0, 0.25),
+    inset 3px 0 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Page texture */
 .page-texture {
   background-image: 
-    radial-gradient(ellipse at 80% 50%, rgba(0,0,0,0.02) 0%, transparent 70%);
-}
-
-/* Gold foil effect on cover */
-@keyframes gold-shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
-}
-
-.gold-foil {
-  background: linear-gradient(
-    90deg, 
-    hsl(var(--accent)) 0%, 
-    hsl(30 80% 80%) 25%, 
-    hsl(var(--accent)) 50%, 
-    hsl(30 80% 80%) 75%, 
-    hsl(var(--accent)) 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gold-shimmer 4s linear infinite;
+    radial-gradient(ellipse at 80% 50%, rgba(0,0,0,0.03) 0%, transparent 70%);
 }
