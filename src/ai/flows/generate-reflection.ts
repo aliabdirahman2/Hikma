@@ -8,6 +8,11 @@
 
 import {ai} from '@/ai/genkit';
 import {ReflectionInputSchema, ReflectionOutputSchema, type ReflectionInput, type ReflectionOutput} from '@/lib/types';
+import {
+  ELEMENT_NAME_TO_KEY,
+  getNorthStarArchetype,
+  lookupArchetype,
+} from '@/lib/archetypes';
 
 
 export async function generateReflection(input: ReflectionInput): Promise<ReflectionOutput> {
@@ -59,6 +64,19 @@ Every piece of advice must include a SPECIFIC, CONCRETE action the user can take
 - GOOD: "You mentioned avoiding the conversation for weeks. Tonight, write one sentence to them—just one. It can be as simple as 'I've been thinking about what happened.' Breaking the silence is how still water begins to flow again."
 Apply this rule to: poeticReflection, interpersonalInsight, prescribedHabits (the 'why' field), and wisdomSeed.
 
+**Archetypal Horizon Diagnostic ('archetypeDiagnostic' — REQUIRED):**
+Parse the user's journal into structured behavioral tags:
+- 'dominant_drive': "Leave a Mark" (Fire), "Spiritual Journey" (Air), "Connect to Others" (Water), or "Provide Structure" (Earth).
+- 'element': "Fire", "Air", "Water", or "Earth".
+- 'developmental_layer': "Persona" (defensive mask / proving / adapting), "Ego" (agency / boundary building), or "Soul" (integrated equanimity).
+- 'active_archetype': The matching archetype from (Fire: The Hero / The Outlaw / The Magician; Air: The Explorer / The Innocent / The Sage; Water: The Jester / The Everyman / The Lover; Earth: The Caregiver / The Ruler / The Creator).
+- 'shadow_leak_detected': Name the control drama or leak (e.g., "Intimidator / Over-functioning", "Interrogator / Innocent denial", "Poor Me / Emotional engulfment", "Aloof / Rigid martyrdom").
+- 'severity_rating': 1 (mild) to 5 (acute).
+- 'north_star_archetype': The Soul archetype of that element (or "The Magician" if oscillating between Innocent denial and detached manipulation).
+- 'counter_weapon': "The Sai" (Fire), "The Bo Staff" (Air), "The Nunchaku" (Water), or "The Katana" (Earth).
+- 'prescribed_action': One concrete behavioral shift doable today.
+- 'reverse_wave_detox': Briefly trace the shadow leak backward through Earth (body/action) -> Water (feeling) -> Air (thought) -> Fire (core spark) to release it.
+
 **Output Requirements:**
 - 'temperamentBalance': Must sum to exactly 100.
 - Return a JSON object strictly following the schema.`;
@@ -93,6 +111,22 @@ Apply this rule to: poeticReflection, interpersonalInsight, prescribedHabits (th
     }
     if (output.otherPersonTemperament) {
         output.otherPersonTemperament = normalizeTemperament(output.otherPersonTemperament);
+    }
+
+    // Step 2 — Deterministic Archetype Lookup (prevents LLM drift)
+    if (output.archetypeDiagnostic) {
+      const diag = output.archetypeDiagnostic;
+      const elemKey = ELEMENT_NAME_TO_KEY[diag.element];
+      const deterministicCurrent = lookupArchetype(elemKey, diag.developmental_layer);
+      const fireAirPolarity =
+        diag.shadow_leak_detected.toLowerCase().includes("denial") ||
+        diag.shadow_leak_detected.toLowerCase().includes("manipulation");
+      const deterministicNorthStar = getNorthStarArchetype(elemKey, { fireAirPolarity });
+
+      diag.active_archetype = deterministicCurrent.name;
+      diag.north_star_archetype = deterministicNorthStar.name;
+      diag.dominant_drive = deterministicCurrent.drive;
+      diag.counter_weapon = deterministicCurrent.counterWeapon as typeof diag.counter_weapon;
     }
 
     return output;

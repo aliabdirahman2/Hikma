@@ -8,6 +8,7 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
+  sendPasswordResetEmail,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
   const { user, loading } = useAuth();
@@ -86,7 +89,105 @@ export default function LoginPage() {
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Email required",
+        description: "Enter your account email to receive a reset link.",
+      });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const data = (await res.json()) as {
+        fallbackToFirebaseClient?: boolean;
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(data.error || "Could not send reset email.");
+      }
+      if (data.fallbackToFirebaseClient && auth) {
+        await sendPasswordResetEmail(auth, email.trim());
+      }
+      setResetSent(true);
+      toast({
+        title: "Reset Link Sent",
+        description: `Check ${email.trim()} for your password reset link.`,
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Reset Failed",
+        description: error.message || "Could not send password reset email.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   if (loading) return <div className="flex h-screen w-full items-center justify-center"><Loader2 className="animate-spin" /></div>;
+
+  if (forgotMode) {
+    return (
+      <div className="flex items-center justify-center min-h-[calc(100vh-8rem)]">
+        <Card className="w-full max-w-sm">
+          <CardHeader>
+            <CardTitle className="text-2xl font-headline">Reset Password</CardTitle>
+            <CardDescription>
+              Enter your email and we&apos;ll send you a password reset link.
+            </CardDescription>
+          </CardHeader>
+          <form onSubmit={handleForgotPassword}>
+            <CardContent className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="reset-email">Email</Label>
+                <Input
+                  id="reset-email"
+                  type="email"
+                  placeholder="m@example.com"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={isLoading || resetSent}
+                />
+              </div>
+              {resetSent && (
+                <p className="text-xs text-emerald-400">
+                  Reset email sent! Check your inbox and spam folder.
+                </p>
+              )}
+            </CardContent>
+            <CardFooter className="flex flex-col gap-3">
+              {!resetSent && (
+                <Button className="w-full" type="submit" disabled={isLoading}>
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Send Reset Link
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full"
+                onClick={() => {
+                  setForgotMode(false);
+                  setResetSent(false);
+                }}
+              >
+                Back to Login
+              </Button>
+            </CardFooter>
+          </form>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-8rem)]">
@@ -126,7 +227,16 @@ export default function LoginPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                <button
+                  type="button"
+                  onClick={() => setForgotMode(true)}
+                  className="text-xs text-muted-foreground underline hover:text-primary"
+                >
+                  Forgot password?
+                </button>
+              </div>
               <Input
                 id="password"
                 type="password"

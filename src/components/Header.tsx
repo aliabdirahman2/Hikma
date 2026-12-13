@@ -21,13 +21,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, Search, Settings, X } from "lucide-react";
+import { Crown, Menu, Settings, X } from "lucide-react";
 import { SeekHikmaLogo } from "./SeekHikmaLogo";
+import { usePremium, PREMIUM_CHECKOUT_URL } from "@/hooks/usePremium";
 
 const SUBSTACK_POST_URL =
   "https://seekhikma.substack.com/p/your-worst-fears-are-literally-eating?r=8ryei4&utm_campaign=post-expanded-share&utm_medium=post%20viewer";
 
-const NAV_LINKS = [
+const PUBLIC_NAV_LINKS = [
+  { href: "/decision-alchemy", label: "Decision Alchemy" },
+  { href: "/about", label: "About" },
+  { href: "/faq", label: "FAQ" },
+];
+
+const APP_NAV_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/reflect", label: "Reflect" },
   { href: "/practices", label: "Practices" },
@@ -40,10 +47,40 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { user } = useAuth();
+  const { isPremium, loading: premiumLoading, getIdToken } = usePremium();
   const { toast } = useToast();
   const [mounted, setMounted] = useState(false);
   const [bannerVisible, setBannerVisible] = useState(true);
   const [scrolled, setScrolled] = useState(false);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+
+  const handlePremiumClick = async () => {
+    if (PREMIUM_CHECKOUT_URL.startsWith("http")) {
+      window.open(PREMIUM_CHECKOUT_URL, "_blank", "noopener,noreferrer");
+      return;
+    }
+    setCheckoutBusy(true);
+    try {
+      const token = await getIdToken();
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || "Could not start checkout.");
+      }
+      window.location.href = data.url;
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Checkout unavailable",
+        description: err.message || "Please try again shortly.",
+      });
+    } finally {
+      setCheckoutBusy(false);
+    }
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -132,12 +169,10 @@ export function Header() {
             </Tooltip>
           </TooltipProvider>
 
-          {/* Center: Navigation Links matching target screenshot */}
+          {/* Center: Navigation Links (public overview when logged out, full app when logged in) */}
           <nav className="hidden items-center gap-7 text-sm md:flex">
-            {NAV_LINKS.map((item, idx) => {
-              const isActive =
-                pathname === item.href ||
-                (pathname === "/" && idx === 0);
+            {(mounted && user ? APP_NAV_LINKS : PUBLIC_NAV_LINKS).map((item) => {
+              const isActive = pathname === item.href;
               return (
                 <Link
                   key={item.href}
@@ -168,22 +203,27 @@ export function Header() {
               </Link>
             )}
 
-            <Link
-              href={mounted && user ? "/reflect" : "/signup"}
-              className="inline-flex h-8 sm:h-9 items-center justify-center rounded-[2px] border border-black/30 bg-white px-5 sm:px-7 text-xs sm:text-sm font-normal text-neutral-950 shadow-sm transition-colors hover:bg-neutral-100"
-            >
-              Get Started
-            </Link>
-
-            <div className="flex h-8 sm:h-9 items-center divide-x divide-neutral-300 rounded-[2px] border border-black/30 bg-white text-neutral-900">
+            {mounted && !user && (
               <Link
-                href="/resources"
-                aria-label="Explore resources"
-                className="flex h-full w-8 sm:w-9 items-center justify-center hover:bg-neutral-100 transition-colors"
+                href="/signup"
+                className="inline-flex h-8 sm:h-9 items-center justify-center rounded-[2px] border border-black/30 bg-white px-5 sm:px-7 text-xs sm:text-sm font-normal text-neutral-950 shadow-sm transition-colors hover:bg-neutral-100"
               >
-                <Search className="size-3.5 sm:size-4 stroke-[1.75]" />
+                Get Started
               </Link>
+            )}
 
+            {mounted && user && !isPremium && !premiumLoading && (
+              <button
+                type="button"
+                onClick={handlePremiumClick}
+                disabled={checkoutBusy}
+                className="inline-flex h-8 sm:h-9 items-center justify-center gap-1.5 rounded-[2px] border border-[#E7C182]/50 bg-gradient-to-r from-[#E7C182] to-[#B9864A] px-4 sm:px-5 text-xs sm:text-sm font-medium text-[#1B1526] shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
+              >
+                <Crown className="size-3.5" /> {checkoutBusy ? "Opening..." : "Premium"}
+              </button>
+            )}
+
+            <div className="flex h-8 sm:h-9 items-center rounded-[2px] border border-black/30 bg-white text-neutral-900">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button

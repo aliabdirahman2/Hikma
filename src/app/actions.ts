@@ -8,6 +8,11 @@ import type { ChatInput, ChatOutput } from "@/ai/flows/continue-chat";
 import { unveilHeart } from "@/ai/flows/unveil-heart-flow";
 import type { UnveilHeartInput, UnveilHeartOutput } from "@/ai/flows/unveil-heart-flow";
 import type { ReflectionInput, ReflectionOutput } from "@/lib/types";
+import { assertPremium } from "@/lib/premium-server";
+import { runElementalAlchemy } from "@/ai/flows/elemental-alchemy";
+import type { ElementalAlchemyInput, ElementalAlchemyOutput } from "@/ai/flows/elemental-alchemy";
+import { askSiteGuide } from "@/ai/flows/site-guide";
+import type { SiteGuideInput, SiteGuideOutput } from "@/ai/flows/site-guide";
 
 /**
  * Robust retry mechanism for AI stability.
@@ -47,7 +52,12 @@ export async function reflectionAction(input: ReflectionInput): Promise<Reflecti
   }
 }
 
-export async function generateSymbolicPromptAction(input: SymbolicPromptInput): Promise<SymbolicPromptOutput> {
+export async function generateSymbolicPromptAction(
+  input: SymbolicPromptInput,
+  idToken?: string | null
+): Promise<SymbolicPromptOutput> {
+  // "Go Deeper with Hikma" is a premium feature.
+  await assertPremium(idToken);
   try {
     return await withRetry(() => generateSymbolicPrompt(input));
   } catch (error: any) {
@@ -56,12 +66,42 @@ export async function generateSymbolicPromptAction(input: SymbolicPromptInput): 
   }
 }
 
-export async function continueChatAction(input: ChatInput): Promise<ChatOutput> {
+export async function continueChatAction(
+  input: ChatInput,
+  idToken?: string | null
+): Promise<ChatOutput> {
+  // "Go Deeper with Hikma" is a premium feature.
+  await assertPremium(idToken);
   try {
     return await withRetry(() => continueChat(input));
   } catch (error: any) {
     console.error("!!! [HIKMA ACTION] Chat Failed:", error.message);
     throw new Error(`Hikma is in contemplation: ${error.message}`);
+  }
+}
+
+export async function elementalAlchemyAction(
+  input: ElementalAlchemyInput,
+  idToken?: string | null
+): Promise<ElementalAlchemyOutput> {
+  // Premium Decision Alchemy (AI Elemental Alchemist).
+  await assertPremium(idToken);
+  try {
+    return await withRetry(() => runElementalAlchemy(input));
+  } catch (error: any) {
+    console.error("!!! [HIKMA ACTION] Elemental Alchemy Failed:", error.message);
+    throw new Error(`The crucible is cooling: ${error.message}`);
+  }
+}
+
+export async function askSiteGuideAction(
+  input: SiteGuideInput
+): Promise<SiteGuideOutput> {
+  try {
+    return await withRetry(() => askSiteGuide(input));
+  } catch (error: any) {
+    console.error("!!! [HIKMA ACTION] Site Guide Failed:", error.message);
+    throw new Error(`Hikma Guide is unavailable: ${error.message}`);
   }
 }
 

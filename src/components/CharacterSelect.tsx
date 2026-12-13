@@ -2,7 +2,18 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
+import dynamic from "next/dynamic";
+import type { OrbElement } from "@/components/ElementOrb";
+
+const ElementOrb = dynamic(
+  () => import("@/components/ElementOrb").then((m) => m.ElementOrb),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-full w-full animate-pulse rounded-full bg-white/5" />
+    ),
+  }
+);
 
 // ------- Temperament data -------
 const temperaments = [
@@ -129,9 +140,9 @@ export default function CharacterSelect() {
               The Four Temperaments
             </h2>
             <p className="max-w-2xl mx-auto text-lg text-white/50">
-              Each temperament represents an elemental force within you. Select
-              one to discover its traits, strengths, and the path to mastering
-              your inner balance.
+              Each temperament represents an elemental force within you. Spin
+              an orb, then tap it to discover its traits, strengths, and the
+              path to mastering your inner balance.
             </p>
           </motion.div>
 
@@ -147,7 +158,18 @@ export default function CharacterSelect() {
                 onMouseEnter={() => setHovered(t.id)}
                 onMouseLeave={() => setHovered(null)}
                 onClick={() => handleSelect(t.id)}
-                className="cursor-pointer group"
+                role="button"
+                tabIndex={0}
+                aria-label={`Explore the ${t.name} (${t.element}) temperament`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleSelect(t.id);
+                  }
+                }}
+                onFocus={() => setHovered(t.id)}
+                onBlur={() => setHovered(null)}
+                className="cursor-pointer group outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-2xl"
                 style={{ perspective: "1000px" }}
               >
                 <motion.div
@@ -179,28 +201,19 @@ export default function CharacterSelect() {
                     />
                   )}
 
-                  {/* Character image */}
+                  {/* 3D elemental orb */}
                   <div className="relative flex items-center justify-center pt-6 pb-2">
                     <div
-                      className="relative w-48 h-56 md:w-56 md:h-64"
+                      className="relative w-52 h-52 md:w-56 md:h-56"
                       style={{
-                        animation: "float 4s ease-in-out infinite",
+                        animation: "float 5s ease-in-out infinite",
                         animationDelay: `${i * 0.5}s`,
                       }}
                     >
-                      <Image
-                        src={t.image}
-                        alt={`${t.name} character`}
-                        fill
-                        className="object-contain drop-shadow-2xl"
-                        style={{
-                          filter:
-                            hovered === t.id
-                              ? `drop-shadow(0 0 20px ${t.glowColor})`
-                              : "none",
-                          transition: "filter 0.4s ease",
-                        }}
-                        sizes="(max-width: 640px) 50vw, 25vw"
+                      <ElementOrb
+                        element={t.element.toLowerCase() as OrbElement}
+                        hovered={hovered === t.id}
+                        className="absolute inset-0 cursor-grab active:cursor-grabbing"
                       />
                     </div>
                   </div>
@@ -287,21 +300,16 @@ export default function CharacterSelect() {
                   </button>
 
                   <div className="flex flex-col md:flex-row items-center p-8 gap-8">
-                    {/* Character */}
+                    {/* Orb */}
                     <div className="flex-shrink-0">
                       <div
-                        className="relative w-52 h-64"
-                        style={{ animation: "float 4s ease-in-out infinite" }}
+                        className="relative w-60 h-60"
+                        style={{ animation: "float 5s ease-in-out infinite" }}
                       >
-                        <Image
-                          src={t.image}
-                          alt={`${t.name} character`}
-                          fill
-                          className="object-contain"
-                          style={{
-                            filter: `drop-shadow(0 0 30px ${t.glowColor})`,
-                          }}
-                          sizes="220px"
+                        <ElementOrb
+                          element={t.element.toLowerCase() as OrbElement}
+                          hovered
+                          className="absolute inset-0 cursor-grab active:cursor-grabbing"
                         />
                       </div>
                     </div>

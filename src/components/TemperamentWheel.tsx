@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { ARCHETYPES, type ArchetypeId } from "@/lib/archetypes";
 
 export type ElementKey = "sanguine" | "choleric" | "phlegmatic" | "melancholic";
 
@@ -16,6 +17,9 @@ interface TemperamentWheelProps {
   shadowData?: TemperamentData;
   selectedElement?: ElementKey | null;
   onSelectElement?: (element: ElementKey | null) => void;
+  mode?: "elements" | "archetypes";
+  activeArchetypeId?: ArchetypeId;
+  northStarId?: ArchetypeId;
 }
 
 const ELEMENT_META: Record<
@@ -53,6 +57,9 @@ export function TemperamentWheel({
   shadowData,
   selectedElement = null,
   onSelectElement,
+  mode = "elements",
+  activeArchetypeId,
+  northStarId,
 }: TemperamentWheelProps) {
   const cx = 220;
   const cy = 195;
@@ -477,6 +484,77 @@ export function TemperamentWheel({
             (Earth · {pLeft.val}%)
           </text>
         </g>
+
+        {/* 12 JUNGIAN ARCHETYPES OVERLAY (Persona outer -> Ego mid -> Soul inner) */}
+        {mode === "archetypes" && (
+          <g>
+            {[
+              // Air (Top)
+              { id: "explorer" as ArchetypeId, x: cx, y: cy - maxR * 0.94, anchor: "middle" as const, dy: -9 },
+              { id: "innocent" as ArchetypeId, x: cx, y: cy - maxR * 0.62, anchor: "middle" as const, dy: -9 },
+              { id: "sage" as ArchetypeId, x: cx, y: cy - maxR * 0.3, anchor: "middle" as const, dy: -8 },
+              // Fire (Right)
+              { id: "hero" as ArchetypeId, x: cx + maxR * 0.94, y: cy, anchor: "start" as const, dy: -8 },
+              { id: "outlaw" as ArchetypeId, x: cx + maxR * 0.62, y: cy, anchor: "middle" as const, dy: -10 },
+              { id: "magician" as ArchetypeId, x: cx + maxR * 0.3, y: cy, anchor: "middle" as const, dy: -10 },
+              // Water (Bottom)
+              { id: "jester" as ArchetypeId, x: cx, y: cy + maxR * 0.94, anchor: "middle" as const, dy: 15 },
+              { id: "everyman" as ArchetypeId, x: cx, y: cy + maxR * 0.62, anchor: "middle" as const, dy: 15 },
+              { id: "lover" as ArchetypeId, x: cx, y: cy + maxR * 0.3, anchor: "middle" as const, dy: 14 },
+              // Earth (Left)
+              { id: "caregiver" as ArchetypeId, x: cx - maxR * 0.94, y: cy, anchor: "end" as const, dy: -8 },
+              { id: "ruler" as ArchetypeId, x: cx - maxR * 0.62, y: cy, anchor: "middle" as const, dy: -10 },
+              { id: "creator" as ArchetypeId, x: cx - maxR * 0.3, y: cy, anchor: "middle" as const, dy: -10 },
+            ].map((node) => {
+              const arch = ARCHETYPES[node.id];
+              const isCurrent = activeArchetypeId === node.id;
+              const isNorth = northStarId === node.id;
+              return (
+                <g
+                  key={node.id}
+                  onClick={() => handleToggle(arch.elementKey)}
+                  className="cursor-pointer"
+                  opacity={isHighlighted(arch.elementKey) ? 1 : 0.25}
+                >
+                  {(isCurrent || isNorth) && (
+                    <circle
+                      cx={node.x}
+                      cy={node.y}
+                      r={isCurrent ? 9 : 8}
+                      fill="none"
+                      stroke={isNorth ? "#E7C182" : arch.color}
+                      strokeWidth={1.6}
+                      strokeDasharray={isNorth ? "2 2" : undefined}
+                    />
+                  )}
+                  <circle
+                    cx={node.x}
+                    cy={node.y}
+                    r={isCurrent || isNorth ? 4.5 : 3}
+                    fill={isNorth ? "#E7C182" : isCurrent ? "#FFFDF9" : arch.color}
+                  />
+                  <text
+                    x={node.x}
+                    y={node.y + node.dy}
+                    textAnchor={node.anchor}
+                    fill={
+                      isNorth
+                        ? "#E7C182"
+                        : isCurrent
+                        ? "#FFFFFF"
+                        : "rgba(245, 239, 230, 0.85)"
+                    }
+                    fontSize={isCurrent || isNorth ? "10.5" : "9"}
+                    fontWeight={isCurrent || isNorth ? "700" : "500"}
+                    className="font-mono"
+                  >
+                    {arch.name.replace("The ", "")}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        )}
       </svg>
     </div>
   );

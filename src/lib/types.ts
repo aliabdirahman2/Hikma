@@ -14,6 +14,15 @@ const TemperamentBalanceSchema = z.object({
 
 export type TemperamentBalance = z.infer<typeof TemperamentBalanceSchema>;
 
+export type ArchetypeHistoryEntry = {
+  date: string;
+  element: "Fire" | "Air" | "Water" | "Earth";
+  developmentalLayer: "Persona" | "Ego" | "Soul";
+  activeArchetype: string;
+  shadowLeak: string;
+  severityRating: number;
+};
+
 export type PsychospiritualProfile = {
   soulStage: string;
   veiledCount: number;
@@ -21,6 +30,9 @@ export type PsychospiritualProfile = {
   shadowBalance: TemperamentBalance; // Shadow traits (excess/imbalance)
   hikmaDepth: number; // 1-100
   unveilingQuestions: number; // 1-10, how many questions the Open Your Heart portion asks
+  baselineLayer?: "Persona" | "Ego" | "Soul";
+  baselineCompleted?: boolean;
+  archetypeHistory?: ArchetypeHistoryEntry[];
 };
 
 export const HabitSchema = z.object({
@@ -47,6 +59,25 @@ export const ReflectionInputSchema = z.object({
 });
 export type ReflectionInput = z.infer<typeof ReflectionInputSchema>;
 
+export const ArchetypeDiagnosticSchema = z.object({
+  dominant_drive: z.enum([
+    "Leave a Mark",
+    "Spiritual Journey",
+    "Connect to Others",
+    "Provide Structure",
+  ]),
+  element: z.enum(["Fire", "Air", "Water", "Earth"]),
+  developmental_layer: z.enum(["Persona", "Ego", "Soul"]),
+  active_archetype: z.string(),
+  shadow_leak_detected: z.string(),
+  severity_rating: z.number().min(1).max(5),
+  north_star_archetype: z.string(),
+  counter_weapon: z.enum(["The Sai", "The Bo Staff", "The Nunchaku", "The Katana"]),
+  prescribed_action: z.string(),
+  reverse_wave_detox: z.string().optional(),
+});
+export type ArchetypeDiagnostic = z.infer<typeof ArchetypeDiagnosticSchema>;
+
 export const ReflectionOutputSchema = z.object({
   isVeiled: z.boolean(),
   reasoning: z.string(),
@@ -61,6 +92,7 @@ export const ReflectionOutputSchema = z.object({
   diagnosticQuestions: z.array(z.string()).optional(),
   interpersonalInsight: z.string().optional(),
   otherPersonTemperament: TemperamentBalanceSchema.optional(),
+  archetypeDiagnostic: ArchetypeDiagnosticSchema.optional(),
 });
 export type ReflectionOutput = z.infer<typeof ReflectionOutputSchema>;
 

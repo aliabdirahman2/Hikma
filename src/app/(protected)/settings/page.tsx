@@ -7,46 +7,35 @@ import { INITIAL_PROFILE } from "@/lib/constants";
 import { Slider } from "@/components/ui/slider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { SlidersHorizontal, Info, BrainCircuit, UserCheck, RefreshCcw, Check } from "lucide-react";
+import { SlidersHorizontal, Info, BrainCircuit, RefreshCcw, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-const baselineQuestions = [
-  { id: "sanguine", q: "When I am in a new social group, I am:", options: ["Excited & talkative", "Quietly observing"] },
-  { id: "choleric", q: "When things go wrong, my first reaction is:", options: ["Frustration/Action", "Acceptance/Wait"] },
-  { id: "melancholic", q: "I spend a lot of time thinking about:", options: ["Past mistakes/Details", "Current possibilities"] },
-  { id: "phlegmatic", q: "In a group conflict, I usually:", options: ["Seek peace at all costs", "Stand my ground"] },
-];
+import {
+  BASELINE_CALIBRATION_QUESTIONS,
+  scoreBaselineCalibration,
+  type BaselineQuestionOption,
+} from "@/lib/archetypes";
 
 export default function SettingsPage() {
   const [profile, setProfile] = useLocalStorage<PsychospiritualProfile>("hikma-profile", INITIAL_PROFILE);
   const [isAssessing, setIsAssessing] = useState(false);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [answers, setAnswers] = useState<Record<string, BaselineQuestionOption>>({});
   const [showSaved, setShowSaved] = useState(false);
-
-  const handleDepthChange = (val: number[]) => {
-    setProfile(prev => ({ ...prev, hikmaDepth: val[0] }));
-  };
+  const [calibratedName, setCalibratedName] = useState<string | null>(null);
 
   const handleAssessmentComplete = () => {
+    const scored = scoreBaselineCalibration(answers);
     const finalProfile: PsychospiritualProfile = {
       ...profile,
-      temperamentBalance: {
-        sanguine: answers.sanguine === 0 ? 40 : 20,
-        choleric: answers.choleric === 0 ? 40 : 20,
-        melancholic: answers.melancholic === 0 ? 40 : 20,
-        phlegmatic: answers.phlegmatic === 0 ? 40 : 20,
-      },
-      shadowBalance: {
-        sanguine: answers.sanguine === 0 ? 25 : 10,
-        choleric: answers.choleric === 0 ? 25 : 10,
-        melancholic: answers.melancholic === 0 ? 25 : 10,
-        phlegmatic: answers.phlegmatic === 0 ? 25 : 10,
-      }
+      temperamentBalance: scored.temperamentBalance,
+      baselineLayer: scored.baselineLayer,
+      baselineCompleted: true,
+      soulStage: `${scored.startingArchetype.name} (${scored.baselineLayer})`,
     };
     setProfile(finalProfile);
+    setCalibratedName(`${scored.startingArchetype.name} — ${scored.baselineLayer} Layer`);
     setIsAssessing(false);
     setShowSaved(true);
-    setTimeout(() => setShowSaved(false), 3000);
+    setTimeout(() => setShowSaved(false), 4000);
   };
 
   return (
@@ -115,8 +104,8 @@ export default function SettingsPage() {
                     Retake Soul Assessment
                   </Button>
                   {showSaved && (
-                    <p className="mt-4 text-green-600 flex items-center gap-2">
-                      <Check className="h-4 w-4" /> Soul Balance updated.
+                    <p className="mt-4 text-green-600 flex items-center gap-2 text-sm">
+                      <Check className="h-4 w-4" /> Calibrated: {calibratedName || "Soul Balance updated."}
                     </p>
                   )}
                 </motion.div>
@@ -128,19 +117,19 @@ export default function SettingsPage() {
                   exit={{ opacity: 0 }}
                   className="space-y-6"
                 >
-                  {baselineQuestions.map((bq) => (
+                  {BASELINE_CALIBRATION_QUESTIONS.map((bq, idx) => (
                     <div key={bq.id} className="space-y-2">
-                      <p className="font-semibold text-sm">{bq.q}</p>
-                      <div className="flex gap-2">
-                        {bq.options.map((opt, i) => (
+                      <p className="font-semibold text-sm">{idx + 1}. {bq.prompt}</p>
+                      <div className="grid grid-cols-1 gap-2">
+                        {bq.options.map((opt) => (
                           <Button
-                            key={opt}
-                            variant={answers[bq.id] === i ? "default" : "outline"}
+                            key={opt.id}
+                            variant={answers[bq.id]?.id === opt.id ? "default" : "outline"}
                             size="sm"
-                            className="flex-1"
-                            onClick={() => setAnswers(prev => ({ ...prev, [bq.id]: i }))}
+                            className="justify-start text-left h-auto py-2.5 whitespace-normal"
+                            onClick={() => setAnswers(prev => ({ ...prev, [bq.id]: opt }))}
                           >
-                            {opt}
+                            {opt.label}
                           </Button>
                         ))}
                       </div>
@@ -150,9 +139,9 @@ export default function SettingsPage() {
                     <Button 
                       className="flex-1" 
                       onClick={handleAssessmentComplete}
-                      disabled={Object.keys(answers).length < baselineQuestions.length}
+                      disabled={Object.keys(answers).length < BASELINE_CALIBRATION_QUESTIONS.length}
                     >
-                      Save New Assessment
+                      Save Baseline Archetype
                     </Button>
                     <Button variant="ghost" onClick={() => setIsAssessing(false)}>Cancel</Button>
                   </div>

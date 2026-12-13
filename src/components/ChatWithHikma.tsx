@@ -10,6 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Loader2, MessageCircle, Send, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { usePremium } from "@/hooks/usePremium";
+import { PremiumBadge, PremiumUpsell } from "@/components/PremiumUpsell";
 
 interface ChatWithHikmaProps {
   reflection: FullReflection;
@@ -24,6 +26,7 @@ export function ChatWithHikma({ reflection, journal }: ChatWithHikmaProps) {
   const [input, setInput] = useState("");
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const { isPremium, loading: premiumLoading, getIdToken } = usePremium();
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -34,7 +37,7 @@ export function ChatWithHikma({ reflection, journal }: ChatWithHikmaProps) {
   const handleStartChat = async () => {
     setIsLoading(true);
     try {
-      const result = await generateSymbolicPromptAction({ reflection, journal });
+      const result = await generateSymbolicPromptAction({ reflection, journal }, await getIdToken());
       setSymbolicPrompt(result.symbolicPhrase);
       setChatState("prompting");
     } catch (error) {
@@ -63,7 +66,7 @@ export function ChatWithHikma({ reflection, journal }: ChatWithHikmaProps) {
             history: newMessages,
             reflection,
             journal
-        });
+        }, await getIdToken());
         setMessages(prev => [...prev, { role: "model", content: result.response }]);
     } catch (error) {
         toast({
@@ -92,7 +95,7 @@ export function ChatWithHikma({ reflection, journal }: ChatWithHikmaProps) {
             history: [userMessage],
             reflection,
             journal
-        });
+        }, await getIdToken());
         setMessages(prev => [...prev, { role: "model", content: result.response }]);
     } catch (error) {
         toast({
@@ -109,6 +112,27 @@ export function ChatWithHikma({ reflection, journal }: ChatWithHikmaProps) {
 
 
   if (chatState === "idle") {
+    if (premiumLoading) {
+      return (
+        <div className="flex justify-center py-4">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        </div>
+      );
+    }
+    if (!isPremium) {
+      return (
+        <PremiumUpsell
+          tone="tan"
+          title="Go Deeper with Hikma"
+          description="Continue the conversation beyond your reflection. Hikma offers a symbolic phrase drawn from your own words and guides you through an open, personal dialogue about what it means in your inner world."
+          perks={[
+            "Symbolic prompts generated from your journal and reflection",
+            "Unlimited follow-up conversation with Hikma",
+            "Deeper exploration of your shadow (Nafs) patterns",
+          ]}
+        />
+      );
+    }
     return (
       <div className="text-center">
         <Button onClick={handleStartChat} disabled={isLoading} size="lg">
@@ -118,6 +142,7 @@ export function ChatWithHikma({ reflection, journal }: ChatWithHikmaProps) {
             <MessageCircle className="mr-2 h-5 w-5" />
           )}
           Go Deeper with Hikma
+          <PremiumBadge className="ml-3" />
         </Button>
       </div>
     );

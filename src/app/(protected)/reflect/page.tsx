@@ -161,16 +161,42 @@ export default function ReflectionPage() {
       } else {
         setReflection(result);
         if (result.soulStage && result.temperamentBalance) {
-          setProfile((prev) => ({
-            ...prev,
-            soulStage: result.soulStage!,
-            temperamentBalance: result.temperamentBalance!,
-            shadowBalance:
-              result.shadowBalance ||
-              prev.shadowBalance ||
-              INITIAL_PROFILE.shadowBalance,
-            veiledCount: 0,
-          }));
+          const nowIso = new Date().toISOString();
+          const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+          setProfile((prev) => {
+            const existingHistory = (prev.archetypeHistory ?? []).filter(
+              (h) => new Date(h.date).getTime() >= sevenDaysAgo
+            );
+            const nextHistory = result.archetypeDiagnostic
+              ? [
+                  ...existingHistory,
+                  {
+                    date: nowIso,
+                    element: result.archetypeDiagnostic.element,
+                    developmentalLayer:
+                      result.archetypeDiagnostic.developmental_layer,
+                    activeArchetype:
+                      result.archetypeDiagnostic.active_archetype,
+                    shadowLeak:
+                      result.archetypeDiagnostic.shadow_leak_detected,
+                    severityRating:
+                      result.archetypeDiagnostic.severity_rating,
+                  },
+                ]
+              : existingHistory;
+
+            return {
+              ...prev,
+              soulStage: result.soulStage!,
+              temperamentBalance: result.temperamentBalance!,
+              shadowBalance:
+                result.shadowBalance ||
+                prev.shadowBalance ||
+                INITIAL_PROFILE.shadowBalance,
+              veiledCount: 0,
+              archetypeHistory: nextHistory,
+            };
+          });
           const newArchiveEntry: ArchivedReflection = {
             date: new Date().toISOString(),
             reflection: result,
@@ -501,6 +527,41 @@ export default function ReflectionPage() {
                   </p>
                 </CardFooter>
               </Card>
+
+              {reflection.archetypeDiagnostic && (
+                <Card className="tan-surface border-[#D8CBB8] shadow-xl">
+                  <CardHeader>
+                    <CardTitle className="font-headline text-2xl text-[#2A211B]">
+                      Archetypal Horizon · {reflection.archetypeDiagnostic.active_archetype} ({reflection.archetypeDiagnostic.developmental_layer})
+                    </CardTitle>
+                    <CardDescription className="text-[#6E5D4F]">
+                      Drive: {reflection.archetypeDiagnostic.dominant_drive} · Element: {reflection.archetypeDiagnostic.element} · Counter-Move: {reflection.archetypeDiagnostic.counter_weapon}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm text-[#3D3027]">
+                    <div className="rounded-lg bg-[#FAF6F0] border border-[#E2D7C5] p-3.5">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#8C7A6B] block mb-1">
+                        Shadow Leak Detected (Severity {reflection.archetypeDiagnostic.severity_rating}/5)
+                      </span>
+                      <p>{reflection.archetypeDiagnostic.shadow_leak_detected}</p>
+                    </div>
+                    {reflection.archetypeDiagnostic.reverse_wave_detox && (
+                      <div className="rounded-lg bg-[#FAF6F0] border border-[#E2D7C5] p-3.5">
+                        <span className="font-mono text-[10px] uppercase tracking-widest text-[#8C7A6B] block mb-1">
+                          Reverse Wave Detox (Earth → Water → Air → Fire)
+                        </span>
+                        <p>{reflection.archetypeDiagnostic.reverse_wave_detox}</p>
+                      </div>
+                    )}
+                    <div className="rounded-lg bg-[#FAF6F0] border border-[#E2D7C5] p-3.5">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#638D82] block mb-1">
+                        Forward Wave → North Star: {reflection.archetypeDiagnostic.north_star_archetype}
+                      </span>
+                      <p>{reflection.archetypeDiagnostic.prescribed_action}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               <ChatWithHikma reflection={reflection} journal={journalText} />
 

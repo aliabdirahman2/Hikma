@@ -20,9 +20,12 @@ import type { PsychospiritualProfile, TrackedHabit } from "@/lib/types";
 import { INITIAL_PROFILE } from "@/lib/constants";
 import { TemperamentWheel, type ElementKey } from "@/components/TemperamentWheel";
 import { CosmicNebulaBackground } from "@/components/CosmicNebulaBackground";
-import { useMemo, useState } from "react";
+import { ArchetypalHorizonCard } from "@/components/ArchetypalHorizonCard";
+import { computeArchetypalHorizon } from "@/lib/archetypes";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 
 interface ElementBreakdown {
   key: ElementKey;
@@ -239,10 +242,46 @@ export default function DashboardPage() {
     []
   );
   const { toast } = useToast();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.location.search.includes("upgraded=true") &&
+      user
+    ) {
+      user.getIdToken(true).catch(() => {});
+      toast({
+        title: "Welcome to SeekHikma Mastery",
+        description:
+          "Your payment is confirmed. Go Deeper with Hikma and The Elemental Alchemist are now unlocked.",
+      });
+      window.history.replaceState({}, "", "/dashboard");
+    }
+  }, [user, toast]);
 
   const [showShadow, setShowShadow] = useState(false);
+  const [wheelMode, setWheelMode] = useState<"elements" | "archetypes">("elements");
   const [selectedElement, setSelectedElement] = useState<ElementKey | null>(
     null
+  );
+
+  const completedPracticeCount = useMemo(
+    () =>
+      habits.reduce(
+        (sum, h) => sum + (h.completedDates?.length || 0),
+        0
+      ),
+    [habits]
+  );
+
+  const horizon = useMemo(
+    () =>
+      computeArchetypalHorizon(
+        profile || INITIAL_PROFILE,
+        completedPracticeCount
+      ),
+    [profile, completedPracticeCount]
   );
 
   const balance =
@@ -540,9 +579,33 @@ export default function DashboardPage() {
 
           {/* Center Column: Soul Mapping 4-Element Wheel */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center">
-            <h1 className="font-headline text-3xl sm:text-4xl text-[#F5EFE6] tracking-wide mb-1 text-center">
+            <h1 className="font-headline text-3xl sm:text-4xl text-[#F5EFE6] tracking-wide mb-2 text-center">
               Soul Mapping
             </h1>
+            <div className="inline-flex rounded-lg border border-[#F5EFE6]/15 bg-black/30 p-0.5 mb-2">
+              <button
+                type="button"
+                onClick={() => setWheelMode("elements")}
+                className={`px-3 py-1 rounded-md text-[11px] font-mono transition-colors ${
+                  wheelMode === "elements"
+                    ? "bg-[#E7C182] text-[#17131D] font-semibold"
+                    : "text-[#F5EFE6]/70 hover:text-white"
+                }`}
+              >
+                4 Elements
+              </button>
+              <button
+                type="button"
+                onClick={() => setWheelMode("archetypes")}
+                className={`px-3 py-1 rounded-md text-[11px] font-mono transition-colors ${
+                  wheelMode === "archetypes"
+                    ? "bg-[#E7C182] text-[#17131D] font-semibold"
+                    : "text-[#F5EFE6]/70 hover:text-white"
+                }`}
+              >
+                12 Archetypes
+              </button>
+            </div>
             {selectedElement && (
               <p className="text-xs font-mono text-[#E7C182] mb-2">
                 Highlighting {focusedElementData?.element} ({focusedElementData?.name}) ·{" "}
@@ -560,6 +623,9 @@ export default function DashboardPage() {
               shadowData={shadow}
               selectedElement={selectedElement}
               onSelectElement={setSelectedElement}
+              mode={wheelMode}
+              activeArchetypeId={horizon.current.id}
+              northStarId={horizon.northStar.id}
             />
           </div>
 
@@ -645,6 +711,12 @@ export default function DashboardPage() {
             </Link>
           </div>
         </div>
+
+        {/* Archetypal Horizon: Where You Are vs. Where You're Going */}
+        <ArchetypalHorizonCard
+          horizon={horizon}
+          completedPractices={completedPracticeCount}
+        />
 
         {/* Bottom Warm Tan / Parchment "A Symbolic Prompt" Drawer */}
         <div className="tan-surface rounded-2xl p-6 sm:p-8 mt-10 border border-[#D8CBB8] shadow-2xl">

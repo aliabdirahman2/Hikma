@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CosmicNebulaBackground } from "@/components/CosmicNebulaBackground";
+import { ElementalAlchemist } from "@/components/ElementalAlchemist";
 
 const ALCHEMY_STAGES = [
   {
@@ -361,6 +362,22 @@ export default function DecisionAlchemyPage() {
             </motion.div>
           )}
         </div>
+
+        {/* Premium: AI Elemental Alchemist — each stage performed in its element's true nature */}
+        <section className="space-y-6">
+          <div className="text-center space-y-2">
+            <p className="text-xs font-mono uppercase tracking-[0.3em] text-[#E7C182]">
+              Premium · Guided by Hikma
+            </p>
+            <h2 className="font-headline text-3xl sm:text-4xl text-[#F5EFE6]">
+              The Elemental Alchemist
+            </h2>
+            <p className="text-sm sm:text-base text-[#F5EFE6]/70 max-w-2xl mx-auto">
+              Capture with fire. Organize like air—from everywhere at once. Distill with the feeling and empathy of water. Express with the steadiness of earth.
+            </p>
+          </div>
+          <ElementalAlchemist />
+        </section>
       </div>
     </div>
   );

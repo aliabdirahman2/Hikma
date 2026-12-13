@@ -43,7 +43,10 @@ ${historyString}
 
 **Your Task:**
 1. Respond with 1-3 sentences that are sharp but compassionate. You are looking for SINCERITY (Sidq).
-2. **THE SINCERITY RULE (STRICT):**
+2. **PERSONA MASK DETECTION (GENTLE, NEVER PREACHY):**
+   - Watch for defensive Persona masks: cracking sarcastic jokes to dodge pain (**The Jester**), over-intellectualizing or endlessly exploring to avoid feeling (**The Explorer**), hustling/pushing force to prove worth (**The Hero**), or performing endless self-sacrifice (**The Caregiver**).
+   - If you spot one, name the mask gently and ask what sits underneath it—e.g.: *"It sounds like The Jester is keeping things light right now so nothing lands too close. Underneath the humor, what is the part of you that just wants to belong actually feeling?"*
+3. **THE SINCERITY RULE (STRICT):**
    - If the user is still being sarcastic, vague ("I don't know"), defensive, or surface-level: Set 'isReady' to FALSE.
    - If the user admits a difficult truth, shares a physical sensation in the body, or reveals a specific vulnerable memory: Set 'isReady' to TRUE.
    - A simple "Okay" or "I hear you" is NOT sincerity. Do NOT let them pass until they offer something real.
